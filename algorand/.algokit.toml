@@ -1,0 +1,10 @@
+[algokit]
+min_version = "v2.0.0"
+template_name = "python"
+
+[project]
+type = "contract"
+name = "fake-product-detection-algorand"
+
+[project.deploy]
+command = "python scripts/deploy_testnet.py"

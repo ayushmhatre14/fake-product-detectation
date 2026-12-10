@@ -1,0 +1,183 @@
+### Variables (for VS Code REST Client extension)
+@baseUrl = http://localhost:5000/api
+@mfgToken = REPLACE_WITH_MANUFACTURER_JWT
+@distToken = REPLACE_WITH_DISTRIBUTOR_JWT
+@retToken = REPLACE_WITH_RETAILER_JWT
+@adminToken = REPLACE_WITH_ADMIN_JWT
+@ethProductId = REPLACE_WITH_ETH_PRODUCT_ID
+@algoProductId = REPLACE_WITH_ALGO_PRODUCT_ID
+
+### Health check
+GET {{baseUrl}}/health
+
+### 1. Register demo users (one per role)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Acme Manufacturer",
+  "email": "manufacturer@demo.local",
+  "password": "password123",
+  "role": "manufacturer"
+}
+
+###
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "FastShip Distributor",
+  "email": "distributor@demo.local",
+  "password": "password123",
+  "role": "distributor"
+}
+
+###
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "City Retailer",
+  "email": "retailer@demo.local",
+  "password": "password123",
+  "role": "retailer"
+}
+
+###
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "System Admin",
+  "email": "admin@demo.local",
+  "password": "password123",
+  "role": "admin"
+}
+
+### 2. Login as Manufacturer
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "manufacturer@demo.local",
+  "password": "password123"
+}
+
+### =========================================================================
+### ETHEREUM LIFECYCLE
+### =========================================================================
+
+### 3E. Register product on Ethereum
+POST {{baseUrl}}/products
+Authorization: Bearer {{mfgToken}}
+Content-Type: application/json
+
+{
+  "name": "Smart Watch X1",
+  "batchId": "ETH-BATCH-01",
+  "chain": "ethereum"
+}
+
+### 4E. Transfer Ethereum product: Manufacturer -> Distributor (InTransit)
+POST {{baseUrl}}/products/{{ethProductId}}/transfer
+Authorization: Bearer {{mfgToken}}
+Content-Type: application/json
+
+{
+  "toRole": "distributor"
+}
+
+### 5E. Transfer Ethereum product: Distributor -> Retailer (Retail)
+POST {{baseUrl}}/products/{{ethProductId}}/transfer
+Authorization: Bearer {{distToken}}
+Content-Type: application/json
+
+{
+  "toRole": "retailer"
+}
+
+### 6E. Verify Ethereum product before sale (GENUINE)
+GET {{baseUrl}}/verify/{{ethProductId}}
+
+### 7E. Mark Ethereum product as Sold (Retailer)
+POST {{baseUrl}}/products/{{ethProductId}}/sold
+Authorization: Bearer {{retToken}}
+
+### 8E. First scan after sale (GENUINE - "Verified: first scan after sale")
+GET {{baseUrl}}/verify/{{ethProductId}}
+
+### 9E. Second scan after sale (ALREADY_SOLD - "This code was already verified after sale; it may have been copied")
+GET {{baseUrl}}/verify/{{ethProductId}}
+
+### =========================================================================
+### ALGORAND LIFECYCLE
+### =========================================================================
+
+### 3A. Register product on Algorand
+POST {{baseUrl}}/products
+Authorization: Bearer {{mfgToken}}
+Content-Type: application/json
+
+{
+  "name": "Organic Honey Jar",
+  "batchId": "ALGO-BATCH-01",
+  "chain": "algorand"
+}
+
+### 4A. Transfer Algorand product: Manufacturer -> Distributor (InTransit)
+POST {{baseUrl}}/products/{{algoProductId}}/transfer
+Authorization: Bearer {{mfgToken}}
+Content-Type: application/json
+
+{
+  "toRole": "distributor"
+}
+
+### 5A. Transfer Algorand product: Distributor -> Retailer (Retail)
+POST {{baseUrl}}/products/{{algoProductId}}/transfer
+Authorization: Bearer {{distToken}}
+Content-Type: application/json
+
+{
+  "toRole": "retailer"
+}
+
+### 6A. Mark Algorand product as Sold (Retailer)
+POST {{baseUrl}}/products/{{algoProductId}}/sold
+Authorization: Bearer {{retToken}}
+
+### 7A. First scan after sale (GENUINE)
+GET {{baseUrl}}/verify/{{algoProductId}}
+
+### 8A. Second scan after sale (ALREADY_SOLD)
+GET {{baseUrl}}/verify/{{algoProductId}}
+
+### =========================================================================
+### PUBLIC REPORT & ADMIN ENDPOINTS
+### =========================================================================
+
+### Submit suspicious product report (public)
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "productId": "{{ethProductId}}",
+  "note": "Packaging seal looked tampered at kiosk."
+}
+
+### Admin stats
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminToken}}
+
+### Admin suspicious/already-sold scans + reports
+GET {{baseUrl}}/admin/scans
+Authorization: Bearer {{adminToken}}
+
+### Admin flag product
+POST {{baseUrl}}/admin/products/{{ethProductId}}/flag
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "flagged": true
+}

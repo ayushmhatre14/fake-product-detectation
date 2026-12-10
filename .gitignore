@@ -1,0 +1,34 @@
+# Environment secrets (keep .env.example files tracked)
+.env
+.env.*
+!.env.example
+
+# Node.js / npm
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Ethereum (Hardhat)
+ethereum/cache/
+ethereum/artifacts/
+ethereum/typechain-types/
+
+# Algorand (Python / AlgoKit / pytest)
+algorand/.venv/
+algorand/.algokit/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Frontend (Vite build output)
+frontend/dist/
+frontend/.vite/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

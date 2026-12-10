@@ -1,0 +1,22 @@
+[project]
+name = "fake-product-detection-algorand"
+version = "1.0.0"
+description = "Algorand Python ARC-4 ProductRegistry smart contract"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "algorand-python>=2.5.0",
+    "puyapy>=4.0.0",
+    "algokit-utils>=3.0.0",
+    "py-algorand-sdk>=2.7.0",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "algorand-python-testing>=0.6.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
